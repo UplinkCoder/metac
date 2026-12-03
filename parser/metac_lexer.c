@@ -482,8 +482,8 @@ void MetaCLexer_Init(metac_lexer_t* self, metac_alloc_t* allocator)
     self->LocationStorage.LocationSize = 0;
     self->LocationStorage.Locations = self->inlineLocations;
 
-    IdentifierTable_Init(&self->IdentifierTable, IDENTIFIER_LENGTH_SHIFT, 14, allocator);
-    IdentifierTable_Init(&self->StringTable, STRING_LENGTH_SHIFT, 13, allocator);
+    IdentifierTable_Init(&self->IdentifierTable, IDENTIFIER_LENGTH_SHIFT, 18, allocator);
+    IdentifierTable_Init(&self->StringTable, STRING_LENGTH_SHIFT, 15, allocator);
 
     self->Allocator = allocator;
 #if !defined(NO_PREPROCESSOR)
