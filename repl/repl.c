@@ -34,7 +34,7 @@ uint64_t endTs;
 
 uint64_t get_timestamp_micros() {
     struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts); 
+    clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
 }
 
@@ -470,9 +470,6 @@ void Repl_SwtichMode(repl_state_t* self)
     case repl_mode_ds:
         self->Prompt = "DS>";
         break;
-    case repl_mode_setvars:
-        self->Prompt = "SetVars>";
-        break;
     }
 }
 
@@ -708,7 +705,7 @@ LswitchMode:
                     fseek(fd, 0, SEEK_END);
                     int32_t sz = cast(int32_t) ftell(fd);
                     fseek(fd, 0, SEEK_SET);
-                    
+
                     uint32_t estimatedTokenCount = (((sz / 4) + 128) & ~127);
                     if (fileLexer->TokenCapacity < estimatedTokenCount)
                     {
@@ -1070,69 +1067,6 @@ LswitchMode:
                 goto LnextLine;
             }
 
-            case repl_mode_setvars :
-            {
-#if 0
-                metac_decl_t* decl = MetaCLPP_ParseDeclFromString(&repl->LPP, repl->Line);
-                if (decl)
-                {
-                    metac_identifier_ptr_t idPtr = {0};
-                    idPtr = IdentifierPtrFromDecl(decl);
-
-                    if (idPtr.v == 0)
-                    {
-                        ERRORMSG("declaration could not be handled only functions are supported for now\n");
-                        goto LnextLine;
-                    }
-
-                    const char* idChars = IdentifierPtrToCharPtr(&repl->LPP.Parser.IdentifierTable, idPtr);
-                    const uint32_t length = strlen(idChars);
-                    uint32_t idHash = crc32c_nozero(~0, idChars, length);
-                    uint32_t idKey = IDENTIFIER_KEY(idHash, length);
-                    MSGF("Registering %s [v=%u] in scope\n", idChars, idPtr.v);
-                    MetaCSemantic_RegisterInScope(&repl->SemanticState, idPtr, METAC_NODE(decl));
-                    goto LnextLine;
-                }
-                else
-                {
-                 metac_expr_t* assignExp =
-                    MetaCLPP_ParseExprFromString(&repl->LPP, repl->Line);
-
-                    if (assignExp)
-                    {
-                        if (assignExp->Kind != expr_assign)
-                        {
-                            ERRORMSG("You must write an expression of the from identifier = value");
-                            goto LnextLine;
-                        }
-
-                        metac_sema_expr_t* ae =
-                            MetaCSemantic_doExprSemantic(&repl->SemanticState, assignExp, 0);
-                        if (ae)
-                        {
-                            if (ae->E1->Kind == expr_identifier)
-                            {
-                                assert(0);
-                            }
-                            assert(ae->E2->Kind == expr_signed_integer);
-
-                            // VariableStore_SetValueI32(&repl->vstore, ae->E1, (int32_t)ae->E2->ValueI64);
-                        }
-                        else
-                        {
-                            ERRORMSG("Semantic on assign exp failed\n");
-                        }
-                        // MetaCSemantic_Free(&sema);
-                        goto LnextLine;
-                    }
-                    else
-                    {
-                        ERRORMSG("Input did not parse as either an assign-expression or declaration\n");
-                    }
-                }
-#endif
-            } break;
-
             case repl_mode_stmt :
             {
                 stmt = MetaCLPP_ParseStmtFromString(&repl->LPP, repl->Line);
@@ -1285,7 +1219,7 @@ LlexSrcBuffer: {}
             }
             float f_elus = cast(float) elapsedMicroseconds;
             printf("lexing %lld tokens Took %g micros (%g t/us)\n", n_tokens, f_elus, (n_tokens / f_elus));
-            
+
             for(int i = 1; i < tok_max; i++)
             {
                 // qsort(tokenKindFreq, tok_max, sizeof(metac_token_enum_t), cmpInt);
