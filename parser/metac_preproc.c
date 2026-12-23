@@ -524,8 +524,9 @@ MetaCPreprocessor_RegisterDefine(metac_preprocessor_t* self,
             ARENA_ARRAY_ADD_N(table->TokenMemory, tokens.Ptr, tokens.Count);
             define.TokensOffset = TokenArraryOffset;
 
+            uint32_t defineIndex = table->DefineMemoryCount;
             ARENA_ARRAY_ADD(table->DefineMemory, define);
-            result.v = slot->DefinePtr.v = table->DefineMemoryCount + 4;
+            result.v = slot->DefinePtr.v = defineIndex + 4;
             break;
         }
         else if (slot->HashKey == key)
