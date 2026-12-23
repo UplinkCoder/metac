@@ -300,6 +300,26 @@ static inline int32_t MetaCPreProcessor_EvalExp(metac_preprocessor_t* self,
             result = (e1 != e2);
         } break;
 
+        case expr_lt:
+        {
+            result = (e1 < e2);
+        } break;
+
+        case expr_le:
+        {
+            result = (e1 <= e2);
+        } break;
+
+        case expr_gt:
+        {
+            result = (e1 > e2);
+        } break;
+
+        case expr_ge:
+        {
+            result = (e1 >= e2);
+        } break;
+
         case expr_eq:
         {
             result = (e1 == e2);
@@ -395,6 +415,16 @@ static inline int32_t MetaCPreProcessor_EvalExp(metac_preprocessor_t* self,
         {
             result = -MetaCPreProcessor_EvalExp(self, e->E1, parser);
         } break;
+        case expr_uplus:
+        {
+            result = MetaCPreProcessor_EvalExp(self, e->E1, parser);
+        } break;
+        case expr_ternary:
+        {
+            result = MetaCPreProcessor_EvalExp(self, e->Econd, parser)
+                ? MetaCPreProcessor_EvalExp(self, e->E1, parser)
+                : MetaCPreProcessor_EvalExp(self, e->E2, parser);
+        } break;
         case expr_post_increment:
         {
             assert(0); // I don't think this can happen
@@ -421,7 +451,7 @@ static inline int32_t MetaCPreProcessor_EvalExp(metac_preprocessor_t* self,
                         definedIdPtr = e2->IdentifierPtr;
                         const char* definedChars = IdentifierPtrToCharPtr(&parser->IdentifierTable, definedIdPtr);
                         uint32_t length = strlen(definedChars);
-                        uint32_t definedHash = crc32c(~0, definedChars, length);
+                        uint32_t definedHash = crc32c_nozero(~0, definedChars, length);
                         uint32_t key = IDENTIFIER_KEY(definedHash, length);
                         //printf("defined(%s)\n", definedChars);
                         result = IsDefineInTable(&self->DefineTable, key, definedChars).v != 0;
@@ -761,7 +791,7 @@ MetaCPreProcessor_ParseDefine(metac_preprocessor_t *self,
                                              macroParameter.Count);
     MetaCPrinter_Reset(&parser->DebugPrinter);
 
-    uint32_t hash = crc32c(~0, defineNameChars, definedNameLength);
+    uint32_t hash = crc32c_nozero(~0, defineNameChars, definedNameLength);
     uint32_t defineKey = IDENTIFIER_KEY(hash, definedNameLength);
     uint32_t lnx = LENGTH_FROM_IDENTIFIER_KEY(defineKey);
 
@@ -912,11 +942,8 @@ metac_preprocessor_pragma_t MetaCPreProcessor_ParsePragma(metac_preprocessor_t* 
                                                           metac_parser_t* parser)
 {
     metac_preprocessor_pragma_t result = {(metac_preprocessor_pragma_enum_t)0};
-    metac_token_t* currentToken = 0;
-
-    currentToken = MetaCParser_PeekToken(parser, 1);
-        currentToken = MetaCParser_PeekToken(parser, 1);
-    if (currentToken->TokenType == tok_identifier)
+    metac_token_t* currentToken = MetaCParser_PeekToken(parser, 1);
+    if (currentToken && currentToken->TokenType == tok_identifier)
     {
         switch (currentToken->IdentifierKey)
         {

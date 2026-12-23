@@ -244,17 +244,20 @@ static inline void LoadTokens(metac_parser_t* self,
     (*tokenOffset) = &self->CurrentTokenIndex;
 #else
     metac_preprocessor_t* preProc = self->Preprocessor;
-    (*tokenCount) = ((preProc && preProc->DefineTokenStackCount > 0) ?
-        preProc->DefineTokenStack[preProc->DefineTokenStackCount - 1].Count :
-        self->Lexer->TokenCount);
-
-    (*tokens) = ((preProc ? preProc->DefineTokenStackCount > 0 : 0) ?
-        preProc->DefineTokenStack[preProc->DefineTokenStackCount - 1].Ptr :
-        self->Lexer->Tokens);
-
-    (*tokenOffset) = ((preProc ? preProc->DefineTokenStackCount > 0 : 0) ?
-        &preProc->DefineTokenIndexStack[preProc->DefineTokenStackCount - 1] :
-        &self->CurrentTokenIndex);
+    if (preProc && preProc->DefineTokenStackCount > 0)
+    {
+        uint32_t stackIndex = preProc->DefineTokenStackCount - 1;
+        (*tokenCount) = preProc->DefineTokenStack[stackIndex].Count;
+        (*tokens) = preProc->DefineTokenStack[stackIndex].Ptr;
+        (*tokenOffset) =
+            &preProc->DefineTokenIndexStack[stackIndex];
+    }
+    else
+    {
+        (*tokenCount) = self->Lexer->TokenCount;
+        (*tokens) = self->Lexer->Tokens;
+        (*tokenOffset) = &self->CurrentTokenIndex;
+    }
 #endif // !NO_PREPROCESSOR
 }
 
@@ -648,7 +651,7 @@ metac_token_t* MetaCParser_Match_(metac_parser_t* self, metac_token_enum_t type,
         Debug_Logf(g_DebugServer, "Parser", "Match failed");
         if (got != tok_eof)
         {
-            metac_location_t loc = self->Lexer->LocationStorage.Locations[token->LocationId.v- 4];
+            metac_location_t loc = LocationFromToken(self, token);
 
             printf("[%s:%u] Expected: %s -- Got: %s {line: %u: col: %u}\n",
                 filename, lineNumber,

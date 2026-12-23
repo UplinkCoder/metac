@@ -35,19 +35,16 @@ void _StackArrayRealloc(void** arrayPtr, uint32_t* arrayCapacityPtr,
 #define ADD_STACK_ARRAY(NAME, VALUE) \
 if (NAME.Count >= NAME.Capacity) \
 { \
-    if (ARRAY_SIZE(_##NAME) == NAME.Capacity) \
-        _StackArrayRealloc((cast(void**)&NAME.Ptr), &NAME.Capacity, sizeof(_##NAME[0])); \
-    else \
-        _newMemRealloc((cast(void**)&NAME.Ptr), &NAME.Capacity, sizeof(_##NAME[0])); \
+    _StackArrayRealloc((cast(void**)&NAME.Ptr), &NAME.Capacity, sizeof(NAME.Ptr[0])); \
 } \
 NAME.Ptr[NAME.Count++] = VALUE;
 
 #define PERSIST_STACK_ARRAY(NAME) \
-    if (NAME.Count < ARRAY_SIZE(_##NAME)) \
+    if (NAME.Count && NAME.Count <= ARRAY_SIZE(_##NAME)) \
     { \
         void* ptr = malloc(sizeof(_##NAME[0]) * NAME.Count); \
         memcpy(ptr, NAME.Ptr, sizeof(_##NAME[0]) * NAME.Count); \
-        (*cast(void**)&NAME.Ptr) = ptr; \
+        NAME.Ptr = ptr; \
         NAME.Capacity = NAME.Count; \
     }
 

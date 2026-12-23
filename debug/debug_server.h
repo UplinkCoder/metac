@@ -20,8 +20,14 @@ void NAME (void *cls, \
            void **con_cls, \
            enum MHD_RequestTerminationCode toe)
 
+#if MHD_VERSION >= 0x00097002
+typedef enum MHD_Result mhd_result_t;
+#else
+typedef int mhd_result_t;
+#endif
+
 #define MHD_HANDLER(NAME) \
-int NAME (void *cls, \
+mhd_result_t NAME (void *cls, \
           struct MHD_Connection *connection, \
           const char *url, \
           const char *method, \

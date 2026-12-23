@@ -24,10 +24,10 @@ int fopen_s (FILE ** fileP, const char *path, const char *mode)
 }
 #endif
 
-int send_html(struct MHD_Connection* connection, const char* text, int len)
+mhd_result_t send_html(struct MHD_Connection* connection, const char* text, int len)
 {
     struct MHD_Response* response;
-    int ret;
+    mhd_result_t ret;
     response =
         MHD_create_response_from_buffer(len, cast(char*)text, MHD_RESPMEM_PERSISTENT);
     MHD_add_response_header(response, MHD_HTTP_HEADER_CONTENT_TYPE,
@@ -37,10 +37,10 @@ int send_html(struct MHD_Connection* connection, const char* text, int len)
     return ret;
 }
 
-int send_html_free(struct MHD_Connection* connection, const char* text, int len)
+mhd_result_t send_html_free(struct MHD_Connection* connection, const char* text, int len)
 {
     struct MHD_Response* response;
-    int ret;
+    mhd_result_t ret;
     response =
         MHD_create_response_from_buffer(len, cast(char*)text, MHD_RESPMEM_MUST_FREE);
     MHD_add_response_header(response, MHD_HTTP_HEADER_CONTENT_TYPE,
@@ -50,7 +50,7 @@ int send_html_free(struct MHD_Connection* connection, const char* text, int len)
     return ret;
 }
 
-int serveFile(const char* filename, const char* contentType, struct MHD_Connection* conn)
+mhd_result_t serveFile(const char* filename, const char* contentType, struct MHD_Connection* conn)
 {
     FILE* f;
     char pageBuffer[8192];
@@ -58,7 +58,7 @@ int serveFile(const char* filename, const char* contentType, struct MHD_Connecti
     char* page;
 
     struct MHD_Response* response;
-    int ret;
+    mhd_result_t ret;
 
     fopen_s(&f, filename, "r");
     if (f)
