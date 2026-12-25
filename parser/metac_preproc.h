@@ -158,9 +158,10 @@ typedef struct metac_preprocessor_define_t
     metac_location_t loc;
 
     metac_identifier_ptr_t DefineName;
-    uint32_t ParameterCount : 30;
+    uint32_t ParameterCount : 29;
     bool IsVariadic : 1;
     bool HasPaste : 1;
+    bool IsBeingExpanded : 1;
 
     uint32_t TokensOffset;
     uint32_t TokenCount;

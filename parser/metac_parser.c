@@ -456,16 +456,16 @@ metac_token_t* MetaCParser_HandleIdentifier(metac_parser_t* self,
         else
         {
             metac_token_t_array_array emptyParams = {0};
+            uint32_t stackIdx;
             MetaCPreProcessor_PushDefine(preProc, &define,  emptyParams);
             assert(preProc->DefineTokenStackCount);
-            uint32_t stackIdx = preProc->DefineTokenStackCount - 1;
+            stackIdx = preProc->DefineTokenStackCount - 1;
             result = &preProc->DefineTokenStack[stackIdx].Ptr[
                 preProc->DefineTokenIndexStack[stackIdx]];
         }
     }
 
     return result;
-
 }
 #endif //NO_PREPROCESSOR
 
@@ -579,7 +579,6 @@ uint32_t MetaCParser_HowMuchLookahead(metac_parser_t* self)
 metac_token_t* MetaCParser_PeekToken_(metac_parser_t* self, int32_t p, uint32_t line)
 {
     metac_token_t* result = 0;
-    assert(self->Lexer->TokenCount);
     uint32_t CurrentTokenIndex = self->CurrentTokenIndex;
 
 #if !defined(NO_PREPROCESSOR)

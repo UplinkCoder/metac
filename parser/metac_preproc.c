@@ -18,7 +18,8 @@
 #include "metac_array.c"
 
 /// Pushes the tokens to write instead of the macro on the alternative
-/// token source stack
+/// token source stack.
+/// Also marks the define as in-expansion so it does not get re-expanded.
 uint32_t MetaCPreProcessor_PushDefine(metac_preprocessor_t* self,
                                       metac_preprocessor_define_t* define,
                                       metac_token_t_array_array parameters)
@@ -27,6 +28,11 @@ uint32_t MetaCPreProcessor_PushDefine(metac_preprocessor_t* self,
 
     DEF_STACK_ARRAY(metac_token_t, tokens, 64);
 #define va_args_key 0xbc18fc
+    if (define->IsBeingExpanded)
+    {
+        goto Lret;
+    }
+
     if (parameters.Count != define->ParameterCount &&
         ((define->ParameterCount >= parameters.Count) && !define->IsVariadic))
     {
@@ -34,6 +40,8 @@ uint32_t MetaCPreProcessor_PushDefine(metac_preprocessor_t* self,
               define->ParameterCount, parameters.Count);
         goto Lret;
     }
+
+    define->IsBeingExpanded = true;
 
     assert(parameters.Count == define->ParameterCount
         || (define->IsVariadic && define->ParameterCount >= parameters.Count));
@@ -83,10 +91,15 @@ uint32_t MetaCPreProcessor_PushDefine(metac_preprocessor_t* self,
     }
     // xprintf("expanded to %u tokens\n", tokens.Count);
     PERSIST_STACK_ARRAY(tokens);
-
+    define->IsBeingExpanded = false;
 Lret:
-    self->DefineTokenStack[self->DefineTokenStackCount++] = tokens;
-    xprintf("PushedDefine: [%u]\n", self->DefineTokenStackCount);
+    if (!define->IsBeingExpanded)
+    {
+        // the only way that IsBeingExpanded can be false here is if we entered the function
+        // with the flag being set to false in the beginning
+        self->DefineTokenStack[self->DefineTokenStackCount++] = tokens;
+        xprintf("PushedDefine: [%u]\n", self->DefineTokenStackCount);
+    }
     return result;
 }
 
@@ -237,12 +250,6 @@ metac_preprocessor_define_ptr_t IsDefineInTable(metac_define_table_t* table,
     assert(0);
 Lret:
     return result;
-}
-
-static inline metac_token_t_array ResolveDefine()
-{
-    metac_token_t_array Result = {0};
-    return Result;
 }
 
 static inline int32_t MetaCPreProcessor_EvalExp(metac_preprocessor_t* self,
